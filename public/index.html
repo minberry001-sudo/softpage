@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" class="theme-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>SoftPage — Lector PDF</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-dark">
+  <!-- LIBRARY VIEW -->
+  <div id="library-view" class="view active">
+    <header class="lib-header">
+      <div class="lib-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>SoftPage</h1>
+          <p class="subtitle">Lector PDF · v9</p>
+        </div>
+      </div>
+      <div class="lib-actions">
+        <button id="btn-force-update" class="header-icon-btn" aria-label="Actualizar app" title="Forzar actualización">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button id="btn-lib-night" class="header-icon-btn" aria-label="Cambiar tema" title="Modo noche / día"></button>
+        <label class="upload-btn" for="file-input">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Subir</span>
+          <input id="file-input" type="file" accept=".pdf,application/pdf" hidden />
+        </label>
+      </div>
+    </header>
+
+    <main class="lib-main">
+      <div class="lib-toolbar">
+        <span id="lib-count" class="lib-count"></span>
+        <select id="sort-select" class="sort-select" aria-label="Ordenar libros">
+          <option value="lastRead">Último leído</option>
+          <option value="addedAt">Fecha de subida</option>
+        </select>
+      </div>
+      <div id="upload-status" class="upload-status hidden">
+        <div class="spinner"></div>
+        <span id="upload-status-text">Procesando documento…</span>
+      </div>
+
+      <section id="books-grid" class="books-grid"></section>
+    </main>
+  </div>
+
+  <!-- READER VIEW -->
+  <div id="reader-view" class="view">
+    <!-- Top Bar -->
+    <header id="reader-topbar" class="reader-bar reader-topbar">
+      <button id="btn-back" class="icon-btn" aria-label="Volver a biblioteca" title="Biblioteca">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="topbar-title-wrap">
+        <div id="topbar-book-title" class="topbar-book"></div>
+        <div id="topbar-chapter-title" class="topbar-chapter"></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-reader-night" class="icon-btn" aria-label="Modo noche" title="Modo noche / día"></button>
+        <button id="btn-search" class="icon-btn" aria-label="Buscar" title="Buscar en el libro">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button id="btn-pdf-peek" class="icon-btn hidden" aria-label="Ver PDF original" title="Ver página PDF original">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </button>
+        <button id="btn-toc" class="icon-btn" aria-label="Índice" title="Índice y marcadores">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Reading Surface -->
+    <main id="reader-scroll" class="reader-scroll">
+      <article id="reader-content" class="reader-content"></article>
+      <div id="chapter-footer-nav" class="chapter-footer-nav"></div>
+    </main>
+
+    <!-- Bottom Bar -->
+    <footer id="reader-bottombar" class="reader-bar reader-bottombar">
+      <div class="progress-row">
+        <button id="btn-prev-ch" class="nav-pill" title="Capítulo anterior">‹ Ant.</button>
+        <div class="progress-info">
+          <input id="chapter-slider" type="range" min="0" max="0" value="0" aria-label="Progreso de capítulo" />
+          <div class="progress-labels">
+            <span id="lbl-page">Pág. 1</span>
+            <span id="lbl-percent">0%</span>
+          </div>
+        </div>
+        <button id="btn-next-ch" class="nav-pill" title="Siguiente capítulo">Sig. ›</button>
+      </div>
+      <div class="tools-row">
+        <button id="btn-aa" class="tool-btn">
+          <span class="aa-glyph">Aa</span>
+          <small>Aspecto</small>
+        </button>
+        <button id="btn-tts" class="tool-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <small id="tts-label">Escuchar</small>
+        </button>
+        <button id="btn-bookmark" class="tool-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <small>Guardar</small>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SHEET: Aa Typography & Theme -->
+  <div id="sheet-aa" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>Apariencia de lectura</h3>
+        <button class="close-sheet" data-close="sheet-aa">Listo</button>
+      </div>
+      <div class="sheet-body">
+        <div class="setting-group">
+          <label>Tema</label>
+          <div class="theme-pills">
+            <button class="theme-pill" data-theme="light">Claro</button>
+            <button class="theme-pill" data-theme="sepia">Sepia</button>
+            <button class="theme-pill" data-theme="gray">Suave</button>
+            <button class="theme-pill" data-theme="dark">Oscuro</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>Tipografía</label>
+          <div class="seg-pills">
+            <button class="font-pill" data-font="serif">Serif</button>
+            <button class="font-pill" data-font="sans">Sans</button>
+            <button class="font-pill" data-font="mono">Mono</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>Tamaño de texto: <strong id="val-fontsize">18px</strong></label>
+          <input id="rng-fontsize" type="range" min="14" max="28" step="1" value="18" />
+        </div>
+        <div class="setting-group">
+          <label>Interlineado: <strong id="val-lineheight">1.7</strong></label>
+          <input id="rng-lineheight" type="range" min="1.35" max="2.1" step="0.05" value="1.7" />
+        </div>
+        <div class="setting-group">
+          <label>Alineación</label>
+          <div class="seg-pills">
+            <button class="align-pill" data-align="left">Izquierda</button>
+            <button class="align-pill" data-align="justify">Justificado</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET: TOC & Bookmarks -->
+  <div id="sheet-toc" class="sheet-backdrop hidden">
+    <div class="sheet sheet-tall">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="toc-list">Índice</button>
+          <button class="tab-btn" data-tab="bookmarks-list">Marcadores</button>
+        </div>
+        <button class="close-sheet" data-close="sheet-toc">Cerrar</button>
+      </div>
+      <div class="sheet-body">
+        <div id="toc-list" class="tab-panel active"></div>
+        <div id="bookmarks-list" class="tab-panel"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEET: Search -->
+  <div id="sheet-search" class="sheet-backdrop hidden">
+    <div class="sheet sheet-tall">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>Buscar en el libro</h3>
+        <button class="close-sheet" data-close="sheet-search">Cerrar</button>
+      </div>
+      <div class="sheet-body">
+        <form id="search-form" class="search-form">
+          <input id="search-input" type="search" placeholder="Palabra o frase…" autocomplete="off" />
+          <button type="submit">Buscar</button>
+        </form>
+        <div id="search-results" class="search-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Original PDF Page Peek -->
+  <div id="modal-pdf" class="sheet-backdrop hidden">
+    <div class="sheet sheet-tall">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="pdf-modal-nav">
+          <button id="pdf-prev-page" class="nav-pill">‹</button>
+          <span id="pdf-page-label">Página 1</span>
+          <button id="pdf-next-page" class="nav-pill">›</button>
+        </div>
+        <button class="close-sheet" data-close="modal-pdf">Cerrar</button>
+      </div>
+      <div class="sheet-body pdf-canvas-wrap">
+        <canvas id="pdf-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./browser-storage.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
