@@ -50,6 +50,7 @@
   }
   async function parseUpload(file) {
     if (!file || !/\.pdf$/i.test(file.name)) throw new Error('Elige un archivo PDF.');
+    if (file.name !== 'Love By Chance VOL I - MAME12938.pdf') localStorage.removeItem('softpage_skip_bundled_pdf');
     const status = document.getElementById('upload-status-text');
     status.textContent = `Leyendo páginas de “${file.name}”…`;
     try { await navigator.storage?.persist?.(); } catch {}
@@ -72,11 +73,30 @@
     });
     return { id, meta };
   }
+  async function loadBundledPdf() {
+    const statusBox = document.getElementById('upload-status');
+    statusBox.classList.remove('hidden');
+    try {
+      const response = await nativeFetch(new URL('./book.pdf', location.href));
+      if (!response.ok) throw new Error('No se pudo cargar el PDF incluido en SoftPage.');
+      const file = new File([await response.blob()], 'Love By Chance VOL I - MAME12938.pdf', { type: 'application/pdf' });
+      const result = await parseUpload(file);
+      const saved = await get('books', result.id);
+      await put('books', { ...saved, bundled: true });
+    } finally {
+      statusBox.classList.add('hidden');
+    }
+  }
   async function handleApi(path, init = {}) {
     const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
     const method = (init.method || 'GET').toUpperCase();
     if (method === 'GET' && parts[0] === 'books' && parts.length === 1) {
-      return response({ books: await getAll('books') });
+      let books = await getAll('books');
+      if (!books.length && !localStorage.getItem('softpage_skip_bundled_pdf')) {
+        try { await loadBundledPdf(); books = await getAll('books'); }
+        catch (error) { window.dispatchEvent(new CustomEvent('softpage:pdf-error', { detail: error.message })); }
+      }
+      return response({ books });
     }
     if (method === 'POST' && parts[0] === 'upload') {
       try {
@@ -89,6 +109,7 @@
     const book = await get('books', id);
     if (!book) return response({ error: 'Documento no encontrado' }, 404);
     if (method === 'DELETE' && parts.length === 2) {
+      if (book.bundled) localStorage.setItem('softpage_skip_bundled_pdf', '1');
       const db = await openDb();
       await new Promise((resolve, reject) => {
         const tx = db.transaction(['books', 'chapters', 'pdfs'], 'readwrite');

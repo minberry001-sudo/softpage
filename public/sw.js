@@ -1,8 +1,8 @@
-const CACHE_NAME = 'softpage-pages-v3';
+const CACHE_NAME = 'softpage-pages-v4';
 const BASE_URL = new URL('./', self.location.href);
 const SHELL_ASSETS = [
   './', './index.html', './styles.css', './app.js', './browser-storage.js', './browser-parser.js',
-  './manifest.json', './icon.svg', './vendor/pdf.mjs', './vendor/pdf.worker.mjs',
+  './manifest.json', './icon.svg', './book.pdf', './vendor/pdf.mjs', './vendor/pdf.worker.mjs',
 ].map((asset) => new URL(asset, BASE_URL).href);
 
 self.addEventListener('install', (event) => {
