@@ -1,4 +1,4 @@
-const CACHE_NAME = 'softpage-pages-v2';
+const CACHE_NAME = 'softpage-pages-v3';
 const BASE_URL = new URL('./', self.location.href);
 const SHELL_ASSETS = [
   './', './index.html', './styles.css', './app.js', './browser-storage.js', './browser-parser.js',

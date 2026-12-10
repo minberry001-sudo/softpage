@@ -91,7 +91,8 @@ async function flattenOutline(doc) {
 export async function parsePdfFile(file, onProgress = () => {}) {
   const pdfjs = await import('./vendor/pdf.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.mjs', import.meta.url).href;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), useSystemFonts: true, verbosity: 0 }).promise;
+  const loadingTask = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), useSystemFonts: true, verbosity: 0 });
+  const doc = await loadingTask.promise;
   const outline = await flattenOutline(doc);
   const chapters = [];
   if (outline.length) {
@@ -121,6 +122,6 @@ export async function parsePdfFile(file, onProgress = () => {}) {
   }
   const meta = { title: file.name.replace(/\.pdf$/i, ''), type: 'pdf', numPages: doc.numPages, numChapters: chapters.length,
     cover: null, chapters: chapters.map(({ index, title, startPage, endPage, wordCount, readingMinutes }) => ({ index, title, startPage, endPage, wordCount, readingMinutes })) };
-  await doc.destroy();
+  await loadingTask.destroy();
   return { meta, chapters };
 }
