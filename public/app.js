@@ -805,7 +805,6 @@ document.getElementById('search-form').addEventListener('submit', async (e) => {
 });
 
 // Init
-window.addEventListener('softpage:pdf-error', (event) => showToast(event.detail || 'No se pudo procesar el PDF incluido.'));
 const sortSelect = document.getElementById('sort-select');
 if (sortSelect) {
   sortSelect.value = state.sortBy;

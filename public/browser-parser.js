@@ -122,6 +122,6 @@ export async function parsePdfFile(file, onProgress = () => {}) {
   }
   const meta = { title: file.name.replace(/\.pdf$/i, ''), type: 'pdf', numPages: doc.numPages, numChapters: chapters.length,
     cover: null, chapters: chapters.map(({ index, title, startPage, endPage, wordCount, readingMinutes }) => ({ index, title, startPage, endPage, wordCount, readingMinutes })) };
-  // Do not call destroy on the PDF document proxy; PDF.js does not expose that method.
+  await loadingTask.destroy();
   return { meta, chapters };
 }
